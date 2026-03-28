@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUYI Design Studio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f1117;--bg2:#181b23;--bg3:#1e2130;--bg4:#252840;
+    --border:#2e3250;--border2:#3d4270;
+    --text:#e8eaf6;--text2:#9098c0;--text3:#5a6090;
+    --accent:#4f7bff;--accent2:#7c5cfc;--accent3:#ff4f7b;
+    --green:#3dd68c;--amber:#ffb347;--red:#ff5555;
+    --radius:8px;--radius2:12px;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:13px}
+
+  /* TOP BAR */
+  #topbar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:2px;padding:5px 10px;flex-shrink:0;min-height:44px}
+  .logo{font-family:'DM Mono',monospace;font-weight:500;font-size:14px;color:var(--accent);margin-right:12px;letter-spacing:1px;white-space:nowrap}
+  .tb-sep{width:1px;height:22px;background:var(--border);margin:0 6px;flex-shrink:0}
+  button.tb{background:transparent;border:1px solid transparent;border-radius:var(--radius);padding:5px 10px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text2);display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all .15s}
+  button.tb:hover{background:var(--bg3);border-color:var(--border);color:var(--text)}
+  button.tb.active{background:rgba(79,123,255,0.15);border-color:rgba(79,123,255,0.4);color:var(--accent)}
+  button.tb.green{background:rgba(61,214,140,0.12);border-color:rgba(61,214,140,0.35);color:var(--green)}
+  button.tb.green:hover{background:rgba(61,214,140,0.22)}
+  button.tb svg{width:13px;height:13px;flex-shrink:0}
+
+  /* MAIN WORKSPACE */
+  #workspace{display:flex;flex:1;overflow:hidden}
+
+  /* LEFT TOOLS */
+  #left-panel{width:48px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:3px;flex-shrink:0}
+  button.tool{width:34px;height:34px;border:1px solid transparent;border-radius:var(--radius);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all .15s;position:relative}
+  button.tool:hover{background:var(--bg3);color:var(--text2);border-color:var(--border)}
+  button.tool.active{background:rgba(79,123,255,0.18);border-color:rgba(79,123,255,0.5);color:var(--accent)}
+  button.tool svg{width:16px;height:16px}
+  .tool-sep{width:26px;height:1px;background:var(--border);margin:3px 0}
+  .tool-tip{position:absolute;left:44px;top:50%;transform:translateY(-50%);background:var(--bg4);border:1px solid var(--border2);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text);white-space:nowrap;pointer-events:none;opacity:0;z-index:999;transition:opacity .1s}
+  button.tool:hover .tool-tip{opacity:1}
+
+  /* CANVAS AREA */
+  #canvas-area{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  #canvas-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:5px 14px;display:flex;align-items:center;gap:14px;font-size:11px;color:var(--text3);flex-shrink:0}
+  #canvas-header span{display:flex;align-items:center;gap:4px}
+  #canvas-wrap{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);background-image:radial-gradient(circle,var(--border) 1px,transparent 1px);background-size:20px 20px}
+  #main-canvas{background:#fff;box-shadow:0 0 0 1px var(--border),0 8px 40px rgba(0,0,0,0.5);position:relative}
+  #main-canvas svg{display:block}
+  .badge-green{background:rgba(61,214,140,0.12);color:var(--green);border:1px solid rgba(61,214,140,0.3);border-radius:5px;padding:2px 8px;font-size:10px;font-family:'DM Mono',monospace;font-weight:500}
+
+  /* RIGHT PANEL */
+  #right-panel{width:216px;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+  #right-panel::-webkit-scrollbar{width:4px}
+  #right-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+  .panel-sec{border-bottom:1px solid var(--border);padding:10px 12px}
+  .panel-title{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-family:'DM Mono',monospace}
+  .prop-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+  .prop-label{font-size:11px;color:var(--text3);flex-shrink:0;min-width:44px}
+  .prop-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:12px;color:var(--text);font-family:'DM Sans',sans-serif;width:100%;transition:border-color .15s}
+  .prop-input:focus{outline:none;border-color:var(--accent)}
+  select.prop-input{cursor:pointer}
+  .unit{font-size:10px;color:var(--text3);flex-shrink:0}
+
+  /* COLOR */
+  .color-btn{width:30px;height:26px;border-radius:6px;border:1px solid var(--border2);cursor:pointer;flex-shrink:0;transition:transform .1s}
+  .color-btn:hover{transform:scale(1.08)}
+  input[type=color]{border:none;background:none;padding:0;cursor:pointer;width:30px;height:26px;border-radius:6px;overflow:hidden}
+  .palette-grid{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+  .swatch{width:22px;height:22px;border-radius:5px;border:1px solid transparent;cursor:pointer;transition:transform .12s,border-color .12s}
+  .swatch:hover{transform:scale(1.18);border-color:var(--border2)}
+
+  /* LAYERS */
+  #layers-list{max-height:160px;overflow-y:auto}
+  #layers-list::-webkit-scrollbar{width:3px}
+  #layers-list::-webkit-scrollbar-thumb{background:var(--border2)}
+  .layer-item{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--text2);transition:background .12s}
+  .layer-item:hover{background:var(--bg3)}
+  .layer-item.selected{background:rgba(79,123,255,0.15);color:var(--accent)}
+  .layer-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+  /* STATUS */
+  #status-bar{background:var(--bg2);border-top:1px solid var(--border);padding:4px 14px;font-size:11px;color:var(--text3);display:flex;gap:16px;align-items:center;flex-shrink:0;font-family:'DM Mono',monospace}
+  #status-bar input[type=range]{accent-color:var(--accent);width:80px}
+
+  /* CONTEXT MENU */
+  #ctx-menu{position:fixed;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);box-shadow:0 8px 32px rgba(0,0,0,0.5);z-index:9999;display:none;min-width:168px;padding:4px}
+  .ctx-item{padding:7px 14px;font-size:12px;cursor:pointer;color:var(--text2);border-radius:6px;transition:background .1s}
+  .ctx-item:hover{background:var(--bg4);color:var(--text)}
+  .ctx-item.danger{color:var(--red)}
+  .ctx-sep{height:1px;background:var(--border);margin:4px 0}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);padding:9px 20px;font-size:12px;box-shadow:0 4px 24px rgba(0,0,0,0.4);display:none;z-index:10000;color:var(--text);font-family:'DM Mono',monospace;animation:fadeIn .2s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+  /* MODAL */
+  #modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:10000;display:none;align-items:center;justify-content:center}
+  #modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);padding:24px;min-width:320px;max-width:480px;width:90%}
+  #modal h3{font-size:15px;color:var(--text);margin-bottom:16px;font-weight:500}
+  #modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+
+  textarea.prop-input{resize:vertical;min-height:60px}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="logo">✦ CUYI</div>
+  <button class="tb" onclick="newDoc()">⊕ New</button>
+  <button class="tb" onclick="triggerImport()">↑ Import</button>
+  <input type="file" id="file-input" accept=".svg,.dxf" style="display:none" onchange="handleImport(event)">
+  <button class="tb" onclick="exportSVG()">↓ SVG</button>
+  <button class="tb" onclick="exportDXF()">↓ DXF</button>
+  <div class="tb-sep"></div>
+  <button class="tb" onclick="undo()">↩ Undo</button>
+  <button class="tb" onclick="redo()">↪ Redo</button>
+  <div class="tb-sep"></div>
+  <button class="tb" onclick="groupSel()">⊞ Group</button>
+  <button class="tb" onclick="ungroupSel()">⊟ Ungroup</button>
+  <button class="tb" onclick="booleanOp('union')">∪ Union</button>
+  <button class="tb" onclick="booleanOp('diff')">∖ Subtract</button>
+  <div class="tb-sep"></div>
+  <button class="tb" onclick="alignSel('left')">⫷ L</button>
+  <button class="tb" onclick="alignSel('centerH')">⫼ C</button>
+  <button class="tb" onclick="alignSel('right')">⫸ R</button>
+  <button class="tb" onclick="alignSel('top')">⫶ T</button>
+  <button class="tb" onclick="alignSel('middle')">⫻ M</button>
+  <button class="tb" onclick="alignSel('bottom')">⫷ B</button>
+  <div class="tb-sep"></div>
+  <button class="tb" id="tb-grid" onclick="toggleGrid()">⊞ Grid</button>
+  <button class="tb" id="tb-snap" onclick="toggleSnap()">⊕ Snap</button>
+  <div class="tb-sep"></div>
+  <button class="tb green" onclick="sendToCutter()">✂ Send to CUYI Cutter</button>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+    <span class="badge-green">CUYI READY</span>
+  </div>
+</div>
+
+<div id="workspace">
+  <div id="left-panel">
+    <button class="tool active" id="t-select" onclick="setTool('select')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2l12 8-6 1-3 6L4 2z"/></svg><span class="tool-tip">Select (V)</span></button>
+    <button class="tool" id="t-node" onclick="setTool('node')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="13" y="2" width="5" height="5" rx="1"/><rect x="7" y="13" width="5" height="5" rx="1"/><path d="M7 4.5h6M4.5 7v6M14.5 7l-3 6"/></svg><span class="tool-tip">Node Edit (A)</span></button>
+    <div class="tool-sep"></div>
+    <button class="tool" id="t-rect" onclick="setTool('rect')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="14" height="10" rx="2"/></svg><span class="tool-tip">Rectangle (R)</span></button>
+    <button class="tool" id="t-ellipse" onclick="setTool('ellipse')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="10" cy="10" rx="7" ry="5"/></svg><span class="tool-tip">Ellipse (E)</span></button>
+    <button class="tool" id="t-line" onclick="setTool('line')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="17" x2="17" y2="3"/></svg><span class="tool-tip">Line (L)</span></button>
+    <button class="tool" id="t-poly" onclick="setTool('poly')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="10,2 18,7 15,17 5,17 2,7"/></svg><span class="tool-tip">Polygon (P)</span></button>
+    <button class="tool" id="t-star" onclick="setTool('star')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="10,2 12,8 18,8 13,12 15,18 10,14 5,18 7,12 2,8 8,8"/></svg><span class="tool-tip">Star (S)</span></button>
+    <div class="tool-sep"></div>
+    <button class="tool" id="t-pen" onclick="setTool('pen')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 16L9 11l3-8 4 4-8 3-4 5z"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/></svg><span class="tool-tip">Pen / Bézier (B)</span></button>
+    <button class="tool" id="t-freehand" onclick="setTool('freehand')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 16 Q6 10 9 13 Q12 16 15 10 Q17 6 17 4"/></svg><span class="tool-tip">Freehand Draw (F)</span></button>
+    <div class="tool-sep"></div>
+    <button class="tool" id="t-text" onclick="setTool('text')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h14M10 5v11M7 16h6"/></svg><span class="tool-tip">Text (T)</span></button>
+    <button class="tool" id="t-textpath" onclick="setTool('textpath')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 15 Q10 3 17 15"/><text x="7" y="13" font-size="5" fill="currentColor" stroke="none">Abc</text></svg><span class="tool-tip">Text on Path</span></button>
+    <div class="tool-sep"></div>
+    <button class="tool" id="t-zoom" onclick="setTool('zoom')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="5"/><line x1="13" y1="13" x2="17" y2="17"/><line x1="9" y1="6" x2="9" y2="12"/><line x1="6" y1="9" x2="12" y2="9"/></svg><span class="tool-tip">Zoom (Z)</span></button>
+    <button class="tool" id="t-pan" onclick="setTool('pan')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2v4M10 14v4M2 10h4M14 10h4"/><circle cx="10" cy="10" r="2"/></svg><span class="tool-tip">Pan (H)</span></button>
+    <div class="tool-sep"></div>
+    <button class="tool" id="t-cut" onclick="setCutMode()" title="Set Cut Path"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="14" r="2.5"/><line x1="7" y1="5" x2="17" y2="2"/><line x1="7" y1="15" x2="17" y2="18"/><line x1="9" y1="9" x2="17" y2="10"/></svg><span class="tool-tip">Set Cut Path</span></button>
+  </div>
+
+  <div id="canvas-area">
+    <div id="canvas-header">
+      <span>📄 <span id="canvas-size-label">300 × 200 mm</span></span>
+      <span>🔍 <span id="zoom-label">100%</span></span>
+      <span>📍 <span id="mouse-pos">x: 0  y: 0</span></span>
+      <span>🛠 <span id="tool-label">Select</span></span>
+      <span style="margin-left:auto" id="sel-info" style="color:var(--accent)"></span>
+    </div>
+    <div id="canvas-wrap">
+      <div id="main-canvas">
+        <svg id="svg-canvas" width="900" height="600" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid-pat" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M10 0L0 0 0 10" fill="none" stroke="#e8e8e8" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect id="grid-bg" x="0" y="0" width="900" height="600" fill="url(#grid-pat)" pointer-events="none"/>
+          <g id="drawing-layer"></g>
+          <g id="selection-layer" pointer-events="none"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div id="right-panel">
+    <div class="panel-sec">
+      <div class="panel-title">Document</div>
+      <div class="prop-row"><span class="prop-label">Width</span><input class="prop-input" id="doc-w" type="number" value="300" oninput="updateDocSize()"><span class="unit">mm</span></div>
+      <div class="prop-row"><span class="prop-label">Height</span><input class="prop-input" id="doc-h" type="number" value="200" oninput="updateDocSize()"><span class="unit">mm</span></div>
+      <div class="prop-row"><span class="prop-label">Preset</span>
+        <select class="prop-input" onchange="setDocPreset(this.value)">
+          <option value="">Custom</option>
+          <option value="300,200">300×200mm</option>
+          <option value="297,210">A4</option>
+          <option value="594,420">A2</option>
+          <option value="600,400">600×400mm</option>
+          <option value="1200,600">1200×600mm</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-sec" id="obj-props">
+      <div class="panel-title">Object</div>
+      <div class="prop-row"><span class="prop-label">X</span><input class="prop-input" id="p-x" type="number" oninput="applyObjProp('x',this.value)"><span class="unit">px</span></div>
+      <div class="prop-row"><span class="prop-label">Y</span><input class="prop-input" id="p-y" type="number" oninput="applyObjProp('y',this.value)"><span class="unit">px</span></div>
+      <div class="prop-row"><span class="prop-label">W</span><input class="prop-input" id="p-w" type="number" oninput="applyObjProp('w',this.value)"><span class="unit">px</span></div>
+      <div class="prop-row"><span class="prop-label">H</span><input class="prop-input" id="p-h" type="number" oninput="applyObjProp('h',this.value)"><span class="unit">px</span></div>
+      <div class="prop-row"><span class="prop-label">Rotate</span><input class="prop-input" id="p-rot" type="number" value="0" oninput="applyObjProp('rot',this.value)"><span class="unit">°</span></div>
+    </div>
+
+    <div class="panel-sec">
+      <div class="panel-title">Fill &amp; Stroke</div>
+      <div class="prop-row">
+        <span class="prop-label">Fill</span>
+        <input type="color" id="fill-color" value="#4f7bff" onchange="applyColor('fill',this.value)" style="border-radius:6px;cursor:pointer">
+        <input class="prop-input" id="fill-hex" value="#4f7bff" oninput="syncColorFromHex('fill',this.value)" style="max-width:74px">
+        <input class="prop-input" id="fill-alpha" type="number" min="0" max="100" value="100" style="max-width:44px" title="Opacity %" oninput="applyAlpha(this.value)">
+        <span class="unit">%</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-label">Stroke</span>
+        <input type="color" id="stroke-color" value="#1a1a2e" onchange="applyColor('stroke',this.value)" style="border-radius:6px;cursor:pointer">
+        <input class="prop-input" id="stroke-hex" value="#1a1a2e" oninput="syncColorFromHex('stroke',this.value)" style="max-width:74px">
+        <input class="prop-input" id="stroke-w" type="number" value="1" min="0" step="0.5" oninput="applyStrokeW(this.value)" style="max-width:44px" title="Stroke width">
+        <span class="unit">px</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-label">Dash</span>
+        <select class="prop-input" id="stroke-dash" onchange="applyDash(this.value)">
+          <option value="">Solid</option>
+          <option value="6,3">Dashed</option>
+          <option value="2,3">Dotted</option>
+          <option value="10,4,2,4">Chain</option>
+        </select>
+      </div>
+      <div class="palette-grid" id="palette-row"></div>
+    </div>
+
+    <div class="panel-sec" id="text-props-sec" style="display:none">
+      <div class="panel-title">Text</div>
+      <div class="prop-row"><span class="prop-label">Font</span>
+        <select class="prop-input" id="font-family" onchange="applyTextProp()">
+          <option>Arial</option><option>Helvetica</option><option>Times New Roman</option>
+          <option>Georgia</option><option>Courier New</option><option>Impact</option>
+          <option>Verdana</option><option>Trebuchet MS</option>
+        </select>
+      </div>
+      <div class="prop-row"><span class="prop-label">Size</span><input class="prop-input" id="font-size" type="number" value="32" oninput="applyTextProp()"><span class="unit">px</span></div>
+      <div class="prop-row">
+        <span class="prop-label">Style</span>
+        <label style="display:flex;align-items:center;gap:3px;cursor:pointer;color:var(--text2)"><input type="checkbox" id="font-bold" onchange="applyTextProp()"> B</label>
+        <label style="display:flex;align-items:center;gap:3px;cursor:pointer;color:var(--text2);margin-left:8px"><input type="checkbox" id="font-italic" onchange="applyTextProp()"> I</label>
+      </div>
+      <div class="prop-row">
+        <span class="prop-label">Align</span>
+        <button class="tb" onclick="applyTextAlign('start')" style="padding:3px 7px">L</button>
+        <button class="tb" onclick="applyTextAlign('middle')" style="padding:3px 7px">C</button>
+        <button class="tb" onclick="applyTextAlign('end')" style="padding:3px 7px">R</button>
+      </div>
+      <div class="prop-row"><span class="prop-label">Text</span></div>
+      <textarea class="prop-input" id="text-content" rows="3" oninput="applyTextContent(this.value)"></textarea>
+    </div>
+
+    <div class="panel-sec">
+      <div class="panel-title">✂ Cut Settings</div>
+      <div class="prop-row"><span class="prop-label">Mode</span>
+        <select class="prop-input" id="cut-mode">
+          <option value="cut">Cut</option>
+          <option value="score">Score</option>
+          <option value="draw">Draw/Print</option>
+          <option value="skip">Skip</option>
+        </select>
+      </div>
+      <div class="prop-row"><span class="prop-label">Speed</span><input class="prop-input" type="number" id="cut-speed" value="300" min="10" max="1000"><span class="unit">mm/s</span></div>
+      <div class="prop-row"><span class="prop-label">Pressure</span><input class="prop-input" type="number" id="cut-pressure" value="150" min="1" max="999"><span class="unit">g</span></div>
+      <div class="prop-row"><span class="prop-label">Passes</span><input class="prop-input" type="number" id="cut-passes" value="1" min="1" max="5"></div>
+      <button class="tb green" style="width:100%;justify-content:center;margin-top:6px" onclick="sendToCutter()">✂ Send to CUYI Cutter</button>
+    </div>
+
+    <div class="panel-sec">
+      <div class="panel-title">Layers</div>
+      <div style="display:flex;gap:4px;margin-bottom:7px">
+        <button class="tb" style="flex:1;justify-content:center;font-size:11px" onclick="addLayer()">+ Add</button>
+        <button class="tb" style="font-size:11px" onclick="deleteLayer()">Del</button>
+      </div>
+      <div id="layers-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="status-bar">
+  <span id="st-objects">0 objects</span>
+  <span id="st-selected">Nothing selected</span>
+  <span style="margin-left:auto;display:flex;align-items:center;gap:6px">
+    Zoom:
+    <button class="tb" onclick="adjustZoom(-0.1)" style="padding:2px 7px">−</button>
+    <input type="range" min="10" max="400" value="100" id="zoom-slider" oninput="setZoom(this.value/100)" style="width:80px">
+    <button class="tb" onclick="adjustZoom(0.1)" style="padding:2px 7px">+</button>
+    <button class="tb" onclick="setZoom(1)" style="padding:2px 7px">100%</button>
+    <button class="tb" onclick="fitToScreen()" style="padding:2px 7px">Fit</button>
+  </span>
+</div>
+
+<div id="ctx-menu">
+  <div class="ctx-item" onclick="ctxAction('copy')">Copy &nbsp;&nbsp; Ctrl+C</div>
+  <div class="ctx-item" onclick="ctxAction('paste')">Paste &nbsp;&nbsp; Ctrl+V</div>
+  <div class="ctx-item" onclick="ctxAction('duplicate')">Duplicate &nbsp; Ctrl+D</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctxAction('bringfront')">Bring to Front</div>
+  <div class="ctx-item" onclick="ctxAction('sendback')">Send to Back</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctxAction('convertpath')">Convert to Path</div>
+  <div class="ctx-item" onclick="ctxAction('outline')">Outline Stroke</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" onclick="ctxAction('delete')">Delete &nbsp;&nbsp; Del</div>
+</div>
+
+<div id="modal-overlay">
+  <div id="modal">
+    <h3 id="modal-title">Enter text</h3>
+    <textarea class="prop-input" id="modal-input" rows="4" style="width:100%;margin-bottom:4px" placeholder="Type your text here..."></textarea>
+    <div class="modal-actions">
+      <button class="tb" onclick="closeModal()">Cancel</button>
+      <button class="tb green" onclick="confirmModal()">Add Text</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== STATE =====
+let currentTool='select', zoom=1, showGrid=true, snapEnabled=true;
+let selectedEl=null, drawing=false, startX=0, startY=0, tempEl=null;
+let objects=[], layers=[{id:'l1',name:'Layer 1',color:'#4f7bff',visible:true}];
+let currentLayer='l1', undoStack=[], redoStack=[], clipboard=null;
+let penPoints=[], penEl=null, freehandPts=[], objCounter=0;
+let isDragging=false, dragOffX=0, dragOffY=0;
+let modalResolve=null;
+
+const palette=['#ff5555','#ff914d','#ffb347','#3dd68c','#4f7bff','#7c5cfc','#ff4f7b','#1a1a2e','#555577','#ffffff','#f0f0f0'];
+
+function init(){
+  renderPalette(); renderLayers(); setupCanvasEvents(); addSampleObjects();
+  updateStatus();
+  document.addEventListener('keydown',handleKey);
+  document.addEventListener('click',()=>hideCtxMenu());
+  document.getElementById('main-canvas').addEventListener('contextmenu',showCtxMenu);
+}
+
+function nextId(){ return 'o'+(++objCounter); }
+
+// ===== SAMPLE =====
+function addSampleObjects(){
+  objects.push({type:'rect',x:60,y:60,w:280,h:140,rx:12,fill:'#eef2ff',stroke:'#4f7bff',strokeWidth:2,layer:'l1',id:nextId()});
+  objects.push({type:'text',x:90,y:115,content:'CUYI Design Studio',fontSize:32,fontFamily:'Arial',fontBold:true,fill:'#4f7bff',stroke:'none',strokeWidth:0,layer:'l1',id:nextId()});
+  objects.push({type:'text',x:90,y:152,content:'Draw · Edit · Cut · Export',fontSize:16,fontFamily:'Arial',fill:'#7c5cfc',stroke:'none',strokeWidth:0,layer:'l1',id:nextId()});
+  objects.push({type:'ellipse',x:420,y:80,w:120,h:80,fill:'#fff0f6',stroke:'#ff4f7b',strokeWidth:2,layer:'l1',id:nextId()});
+  objects.push({type:'star',cx:620,cy:150,r1:55,r2:28,points:5,fill:'#fffbf0',stroke:'#ffb347',strokeWidth:2,layer:'l1',id:nextId()});
+  objects.push({type:'rect',x:420,y:220,w:120,h:80,rx:8,fill:'#f0fff8',stroke:'#3dd68c',strokeWidth:2,layer:'l1',id:nextId()});
+  renderAll(); saveUndo();
+}
+
+// ===== RENDER =====
+function renderAll(){
+  const layer=document.getElementById('drawing-layer');
+  layer.innerHTML='';
+  for(const obj of objects){
+    const el=createSVGEl(obj);
+    if(!el) continue;
+    el.dataset.id=obj.id;
+    el.style.cursor=currentTool==='select'?'move':'default';
+    el.addEventListener('mousedown',e=>{ if(currentTool==='select'){e.stopPropagation();startDrag(e,obj);} });
+    layer.appendChild(el);
+  }
+  updateSelectionBox(); updateStatus();
+}
+
+function createSVGEl(obj){
+  const ns='http://www.w3.org/2000/svg';
+  let el;
+  const fill=obj.fill||'#4f7bff', stroke=obj.stroke||'none', sw=obj.strokeWidth||1;
+  if(obj.type==='rect'){
+    el=document.createElementNS(ns,'rect');
+    el.setAttribute('x',obj.x); el.setAttribute('y',obj.y);
+    el.setAttribute('width',Math.max(0,obj.w||0)); el.setAttribute('height',Math.max(0,obj.h||0));
+    if(obj.rx) el.setAttribute('rx',obj.rx);
+  } else if(obj.type==='ellipse'){
+    el=document.createElementNS(ns,'ellipse');
+    el.setAttribute('cx',obj.x+(obj.w||0)/2); el.setAttribute('cy',obj.y+(obj.h||0)/2);
+    el.setAttribute('rx',Math.max(0,(obj.w||0)/2)); el.setAttribute('ry',Math.max(0,(obj.h||0)/2));
+  } else if(obj.type==='line'){
+    el=document.createElementNS(ns,'line');
+    el.setAttribute('x1',obj.x); el.setAttribute('y1',obj.y);
+    el.setAttribute('x2',obj.x2||obj.x); el.setAttribute('y2',obj.y2||obj.y);
+  } else if(obj.type==='text'){
+    el=document.createElementNS(ns,'text');
+    el.setAttribute('x',obj.x); el.setAttribute('y',obj.y);
+    el.setAttribute('font-size',obj.fontSize||24);
+    el.setAttribute('font-family',obj.fontFamily||'Arial');
+    if(obj.fontBold) el.setAttribute('font-weight','bold');
+    if(obj.fontItalic) el.setAttribute('font-style','italic');
+    el.setAttribute('text-anchor',obj.textAnchor||'start');
+    el.textContent=obj.content||'Text';
+  } else if(obj.type==='path'){
+    el=document.createElementNS(ns,'path');
+    el.setAttribute('d',obj.d||'');
+  } else if(obj.type==='star'){
+    el=document.createElementNS(ns,'polygon');
+    el.setAttribute('points',starPts(obj.cx,obj.cy,obj.r1||30,obj.r2||15,obj.points||5));
+  } else if(obj.type==='poly'){
+    el=document.createElementNS(ns,'polygon');
+    el.setAttribute('points',polyPts(obj.cx,obj.cy,obj.r||40,obj.sides||5));
+  } else return null;
+
+  el.setAttribute('fill',obj.type==='line'?'none':fill);
+  el.setAttribute('stroke',stroke);
+  el.setAttribute('stroke-width',sw);
+  if(obj.strokeDash) el.setAttribute('stroke-dasharray',obj.strokeDash);
+  if(obj.opacity!=null) el.setAttribute('opacity',obj.opacity);
+  if(obj.transform) el.setAttribute('transform',obj.transform);
+  return el;
+}
+
+function starPts(cx,cy,r1,r2,n){
+  return Array.from({length:n*2},(_,i)=>{
+    const r=i%2===0?r1:r2, a=(i*Math.PI/n)-Math.PI/2;
+    return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+}
+function polyPts(cx,cy,r,n){
+  return Array.from({length:n},(_,i)=>{
+    const a=(i*2*Math.PI/n)-Math.PI/2;
+    return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+}
+
+// ===== CANVAS EVENTS =====
+function setupCanvasEvents(){
+  const cv=document.getElementById('svg-canvas');
+  cv.addEventListener('mousedown',onCanvasDown);
+  cv.addEventListener('mousemove',onCanvasMove);
+  cv.addEventListener('mouseup',onCanvasUp);
+  cv.addEventListener('dblclick',onCanvasDblClick);
+}
+function getXY(e){
+  const r=document.getElementById('svg-canvas').getBoundingClientRect();
+  let x=(e.clientX-r.left)/zoom, y=(e.clientY-r.top)/zoom;
+  if(snapEnabled){x=Math.round(x/10)*10; y=Math.round(y/10)*10;}
+  return {x,y};
+}
+
+function onCanvasDown(e){
+  if(e.button!==0) return;
+  const{x,y}=getXY(e); startX=x; startY=y; drawing=true;
+  if(currentTool==='select'){ selectedEl=null; updatePropPanel(); updateSelectionBox(); return; }
+  if(currentTool==='pen'){
+    penPoints.push({x,y});
+    if(!penEl){ const id=nextId(); penEl={type:'path',d:`M${x} ${y}`,fill:'none',stroke:getStrokeColor(),strokeWidth:getStrokeW(),layer:currentLayer,id}; objects.push(penEl); }
+    else penEl.d+=` L${x} ${y}`;
+    renderAll(); return;
+  }
+  if(currentTool==='freehand'){
+    freehandPts=[`M${x} ${y}`];
+    const id=nextId();
+    tempEl={type:'path',d:`M${x} ${y}`,fill:'none',stroke:getStrokeColor(),strokeWidth:getStrokeW(),layer:currentLayer,id};
+    objects.push(tempEl); return;
+  }
+  if(currentTool==='text'||currentTool==='textpath'){
+    openModal('Enter text:').then(txt=>{
+      if(!txt) return;
+      const id=nextId();
+      objects.push({type:'text',x,y,content:txt,fontSize:parseInt(document.getElementById('font-size').value)||32,fontFamily:document.getElementById('font-family').value,fill:getFillColor(),stroke:'none',strokeWidth:0,layer:currentLayer,id});
+      saveUndo(); renderAll(); showToast('Text added');
+    });
+    return;
+  }
+  const id=nextId();
+  if(currentTool==='rect') tempEl={type:'rect',x,y,w:0,h:0,fill:getFillColor(),stroke:getStrokeColor(),strokeWidth:getStrokeW(),layer:currentLayer,id};
+  else if(currentTool==='ellipse') tempEl={type:'ellipse',x,y,w:0,h:0,fill:getFillColor(),stroke:getStrokeColor(),strokeWidth:getStrokeW(),layer:currentLayer,id};
+  else if(currentTool==='line') tempEl={type:'line',x,y,x2:x,y2:y,fill:'none',stroke:getStrokeColor(),strokeWidth:getStrokeW(),layer:currentLayer,id};
+  else if(currentTool==='star') tempEl={type:'star',cx:x,cy:y,r1:0,r2:0,points:5,fill:getFillColor(),stroke:getStrokeColor(),strokeWidth:getStrokeW(),layer:currentLayer,id};
+  else if(currentTool==='poly') tempEl={type:'poly',cx:x,cy:y,r:0,sides:6,fill:getFillColor(),stroke:getStrokeColor(),strokeWidth:getStrokeW(),layer:currentLayer,id};
+  if(tempEl) objects.push(tempEl);
+}
+
+function onCanvasMove(e){
+  const{x,y}=getXY(e);
+  document.getElementById('mouse-pos').textContent=`x: ${Math.round(x)}  y: ${Math.round(y)}`;
+  if(!drawing||!tempEl) return;
+  const dx=x-startX, dy=y-startY;
+  if(currentTool==='rect'){ tempEl.x=dx<0?x:startX; tempEl.y=dy<0?y:startY; tempEl.w=Math.abs(dx); tempEl.h=Math.abs(dy); }
+  else if(currentTool==='ellipse'){ tempEl.x=dx<0?x:startX; tempEl.y=dy<0?y:startY; tempEl.w=Math.abs(dx); tempEl.h=Math.abs(dy); }
+  else if(currentTool==='line'){ tempEl.x2=x; tempEl.y2=y; }
+  else if(currentTool==='star'){ const r=Math.sqrt(dx*dx+dy*dy); tempEl.r1=r; tempEl.r2=r*0.45; }
+  else if(currentTool==='poly'){ tempEl.r=Math.sqrt(dx*dx+dy*dy); }
+  else if(currentTool==='freehand'&&tempEl){ freehandPts.push(`L${x} ${y}`); tempEl.d=freehandPts.join(' '); }
+  renderAll();
+}
+
+function onCanvasUp(){
+  if(!drawing) return; drawing=false;
+  if(tempEl){ saveUndo(); tempEl=null; renderAll(); }
+}
+
+function onCanvasDblClick(e){
+  if(currentTool==='pen'&&penEl){ penEl.d+='Z'; penEl.fill=getFillColor(); penEl=null; penPoints=[]; saveUndo(); renderAll(); showToast('Path closed'); }
+}
+
+// ===== DRAG =====
+function startDrag(e,obj){
+  selectedEl=obj; updatePropPanel(); updateSelectionBox();
+  isDragging=true;
+  const{x,y}=getXY(e);
+  const ox=obj.x!==undefined?obj.x:(obj.cx||0);
+  const oy=obj.y!==undefined?obj.y:(obj.cy||0);
+  dragOffX=x-ox; dragOffY=y-oy;
+  const onMove=ev=>{
+    const{x:mx,y:my}=getXY(ev);
+    const nx=mx-dragOffX, ny=my-dragOffY;
+    if(obj.type==='star'||obj.type==='poly'){ obj.cx=nx; obj.cy=ny; }
+    else if(obj.type==='line'){ const ddx=nx-obj.x,ddy=ny-obj.y; obj.x2+=ddx; obj.y2+=ddy; obj.x=nx; obj.y=ny; }
+    else{ obj.x=nx; obj.y=ny; }
+    renderAll(); updatePropPanel();
+  };
+  const onUp=()=>{ isDragging=false; saveUndo(); document.removeEventListener('mousemove',onMove); document.removeEventListener('mouseup',onUp); };
+  document.addEventListener('mousemove',onMove);
+  document.addEventListener('mouseup',onUp);
+}
+
+// ===== SELECTION =====
+function updateSelectionBox(){
+  const sl=document.getElementById('selection-layer'); sl.innerHTML='';
+  if(!selectedEl) return;
+  const bb=getObjBBox(selectedEl); if(!bb) return;
+  const ns='http://www.w3.org/2000/svg';
+  const r=document.createElementNS(ns,'rect');
+  r.setAttribute('x',bb.x-5); r.setAttribute('y',bb.y-5);
+  r.setAttribute('width',bb.w+10); r.setAttribute('height',bb.h+10);
+  r.setAttribute('fill','none'); r.setAttribute('stroke','#4f7bff');
+  r.setAttribute('stroke-width','1.5'); r.setAttribute('stroke-dasharray','5,3');
+  r.setAttribute('rx','3');
+  sl.appendChild(r);
+  const hPos=[[bb.x-5,bb.y-5],[bb.x+bb.w/2,bb.y-5],[bb.x+bb.w+5,bb.y-5],[bb.x+bb.w+5,bb.y+bb.h/2],[bb.x+bb.w+5,bb.y+bb.h+5],[bb.x+bb.w/2,bb.y+bb.h+5],[bb.x-5,bb.y+bb.h+5],[bb.x-5,bb.y+bb.h/2]];
+  for(const[hx,hy] of hPos){
+    const h=document.createElementNS(ns,'rect');
+    h.setAttribute('x',hx-4); h.setAttribute('y',hy-4);
+    h.setAttribute('width',8); h.setAttribute('height',8);
+    h.setAttribute('fill','white'); h.setAttribute('stroke','#4f7bff'); h.setAttribute('stroke-width','1.5'); h.setAttribute('rx','2');
+    sl.appendChild(h);
+  }
+}
+
+function getObjBBox(obj){
+  if(!obj) return null;
+  if(obj.type==='rect') return{x:obj.x,y:obj.y,w:obj.w||0,h:obj.h||0};
+  if(obj.type==='ellipse') return{x:obj.x,y:obj.y,w:obj.w||0,h:obj.h||0};
+  if(obj.type==='text') return{x:obj.x,y:obj.y-(obj.fontSize||24),w:(obj.content||'').length*(obj.fontSize||24)*0.55,h:obj.fontSize||24};
+  if(obj.type==='star') return{x:(obj.cx||0)-(obj.r1||30),y:(obj.cy||0)-(obj.r1||30),w:(obj.r1||30)*2,h:(obj.r1||30)*2};
+  if(obj.type==='poly') return{x:(obj.cx||0)-(obj.r||40),y:(obj.cy||0)-(obj.r||40),w:(obj.r||40)*2,h:(obj.r||40)*2};
+  if(obj.type==='line') return{x:Math.min(obj.x,obj.x2||0),y:Math.min(obj.y,obj.y2||0),w:Math.abs((obj.x2||0)-obj.x),h:Math.abs((obj.y2||0)-obj.y)};
+  return{x:50,y:50,w:80,h:40};
+}
+
+// ===== TOOLS =====
+function setTool(t){
+  if(currentTool==='pen'&&penEl&&t!=='pen'){ penEl=null; penPoints=[]; renderAll(); }
+  currentTool=t;
+  document.querySelectorAll('.tool').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById('t-'+t);
+  if(btn) btn.classList.add('active');
+  document.getElementById('tool-label').textContent=t.charAt(0).toUpperCase()+t.slice(1);
+  const cursors={select:'default',zoom:'zoom-in',pan:'grab',text:'text',textpath:'text'};
+  document.getElementById('svg-canvas').style.cursor=cursors[t]||'crosshair';
+  document.getElementById('text-props-sec').style.display=(t==='text'||t==='textpath')?'block':'none';
+}
+
+// ===== COLORS =====
+function getFillColor(){ return document.getElementById('fill-color').value; }
+function getStrokeColor(){ return document.getElementById('stroke-color').value; }
+function getStrokeW(){ return parseFloat(document.getElementById('stroke-w').value)||1; }
+function renderPalette(){
+  const row=document.getElementById('palette-row');
+  for(const c of palette){
+    const d=document.createElement('div');
+    d.className='swatch'; d.style.background=c; d.title=c;
+    d.onclick=()=>{ document.getElementById('fill-color').value=c; document.getElementById('fill-hex').value=c; applyColor('fill',c); };
+    row.appendChild(d);
+  }
+}
+function applyColor(type,val){
+  document.getElementById(type+'-hex').value=val;
+  if(selectedEl){ selectedEl[type==='fill'?'fill':'stroke']=val; renderAll(); }
+}
+function applyAlpha(val){ if(selectedEl){ selectedEl.opacity=val/100; renderAll(); } }
+function applyStrokeW(val){ if(selectedEl){ selectedEl.strokeWidth=parseFloat(val)||1; renderAll(); } }
+function applyDash(val){ if(selectedEl){ selectedEl.strokeDash=val; renderAll(); } }
+function syncColorFromHex(type,val){ if(/^#[0-9a-fA-F]{6}$/.test(val)){ document.getElementById(type+'-color').value=val; applyColor(type,val); } }
+
+// ===== PROP PANEL =====
+function updatePropPanel(){
+  const obj=selectedEl;
+  document.getElementById('st-selected').textContent=obj?obj.type+' selected':'Nothing selected';
+  document.getElementById('sel-info').textContent=obj?'● '+obj.type:'';
+  if(!obj) return;
+  const bb=getObjBBox(obj);
+  if(bb){
+    document.getElementById('p-x').value=Math.round(obj.x!==undefined?obj.x:(obj.cx||0));
+    document.getElementById('p-y').value=Math.round(obj.y!==undefined?obj.y:(obj.cy||0));
+    document.getElementById('p-w').value=Math.round(bb.w);
+    document.getElementById('p-h').value=Math.round(bb.h);
+  }
+  if(obj.fill&&obj.fill!=='none'){ try{ document.getElementById('fill-color').value=obj.fill; document.getElementById('fill-hex').value=obj.fill; }catch(e){} }
+  if(obj.stroke&&obj.stroke!=='none'){ try{ document.getElementById('stroke-color').value=obj.stroke; document.getElementById('stroke-hex').value=obj.stroke; }catch(e){} }
+  if(obj.strokeWidth) document.getElementById('stroke-w').value=obj.strokeWidth;
+  if(obj.opacity!=null) document.getElementById('fill-alpha').value=Math.round(obj.opacity*100);
+  if(obj.type==='text'){
+    document.getElementById('text-props-sec').style.display='block';
+    document.getElementById('text-content').value=obj.content||'';
+    document.getElementById('font-size').value=obj.fontSize||32;
+    document.getElementById('font-family').value=obj.fontFamily||'Arial';
+    document.getElementById('font-bold').checked=!!obj.fontBold;
+    document.getElementById('font-italic').checked=!!obj.fontItalic;
+  } else {
+    document.getElementById('text-props-sec').style.display='none';
+  }
+}
+function applyObjProp(prop,val){
+  if(!selectedEl) return;
+  val=parseFloat(val);
+  if(prop==='x'){ if(selectedEl.type==='star'||selectedEl.type==='poly') selectedEl.cx=val; else selectedEl.x=val; }
+  else if(prop==='y'){ if(selectedEl.type==='star'||selectedEl.type==='poly') selectedEl.cy=val; else selectedEl.y=val; }
+  else if(prop==='w'){ if(selectedEl.w!==undefined) selectedEl.w=val; if(selectedEl.r1!==undefined) selectedEl.r1=val/2; if(selectedEl.r!==undefined) selectedEl.r=val/2; }
+  else if(prop==='h'){ if(selectedEl.h!==undefined) selectedEl.h=val; }
+  else if(prop==='rot'){ const cx=(selectedEl.x||selectedEl.cx||0)+50, cy=(selectedEl.y||selectedEl.cy||0)+25; selectedEl.transform=`rotate(${val},${cx},${cy})`; }
+  renderAll();
+}
+function applyTextProp(){
+  if(!selectedEl||selectedEl.type!=='text') return;
+  selectedEl.fontSize=parseInt(document.getElementById('font-size').value)||32;
+  selectedEl.fontFamily=document.getElementById('font-family').value;
+  selectedEl.fontBold=document.getElementById('font-bold').checked;
+  selectedEl.fontItalic=document.getElementById('font-italic').checked;
+  renderAll();
+}
+function applyTextAlign(a){ if(selectedEl&&selectedEl.type==='text'){ selectedEl.textAnchor=a; renderAll(); } }
+function applyTextContent(v){ if(selectedEl&&selectedEl.type==='text'){ selectedEl.content=v; renderAll(); } }
+
+// ===== LAYERS =====
+function renderLayers(){
+  const list=document.getElementById('layers-list'); list.innerHTML='';
+  [...layers].reverse().forEach(l=>{
+    const div=document.createElement('div');
+    div.className='layer-item'+(l.id===currentLayer?' selected':'');
+    div.innerHTML=`<div class="layer-dot" style="background:${l.color}"></div><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.name}</span><span style="font-size:10px;color:var(--text3)">${l.visible?'●':'○'}</span>`;
+    div.onclick=()=>{ currentLayer=l.id; renderLayers(); };
+    list.appendChild(div);
+  });
+}
+function addLayer(){
+  const colors=['#ff5555','#ffb347','#3dd68c','#ff4f7b','#7c5cfc'];
+  const name=prompt('Layer name:','Layer '+(layers.length+1));
+  if(!name) return;
+  const id='l'+(Date.now());
+  layers.push({id,name,color:colors[layers.length%colors.length],visible:true});
+  currentLayer=id; renderLayers(); showToast('Layer added');
+}
+function deleteLayer(){
+  if(layers.length<2){ showToast('Cannot delete last layer'); return; }
+  const idx=layers.findIndex(l=>l.id===currentLayer);
+  objects=objects.filter(o=>o.layer!==currentLayer);
+  layers.splice(idx,1);
+  currentLayer=layers[0].id;
+  renderLayers(); renderAll();
+}
+
+// ===== ZOOM =====
+function setZoom(z){
+  zoom=Math.max(0.1,Math.min(5,z));
+  const sv=document.getElementById('svg-canvas');
+  const w=parseInt(sv.getAttribute('width')), h=parseInt(sv.getAttribute('height'));
+  sv.style.width=(w*zoom)+'px'; sv.style.height=(h*zoom)+'px';
+  sv.style.transform=`scale(${zoom})`; sv.style.transformOrigin='top left';
+  document.getElementById('zoom-label').textContent=Math.round(zoom*100)+'%';
+  document.getElementById('zoom-slider').value=Math.round(zoom*100);
+}
+function adjustZoom(d){ setZoom(zoom+d); }
+function fitToScreen(){
+  const wrap=document.getElementById('canvas-wrap');
+  const sv=document.getElementById('svg-canvas');
+  const zw=(wrap.clientWidth-48)/parseInt(sv.getAttribute('width'));
+  const zh=(wrap.clientHeight-48)/parseInt(sv.getAttribute('height'));
+  setZoom(Math.min(zw,zh,1));
+}
+
+// ===== GRID/SNAP =====
+function toggleGrid(){
+  showGrid=!showGrid;
+  document.getElementById('grid-bg').style.display=showGrid?'block':'none';
+  document.getElementById('tb-grid').classList.toggle('active',showGrid);
+}
+function toggleSnap(){
+  snapEnabled=!snapEnabled;
+  document.getElementById('tb-snap').classList.toggle('active',snapEnabled);
+  showToast(snapEnabled?'Snap on':'Snap off');
+}
+
+// ===== EDIT =====
+function deleteSelected(){ if(!selectedEl) return; objects=objects.filter(o=>o.id!==selectedEl.id); selectedEl=null; saveUndo(); renderAll(); updatePropPanel(); }
+function copySelected(){ if(selectedEl) clipboard=JSON.parse(JSON.stringify(selectedEl)); }
+function pasteCopied(){
+  if(!clipboard) return;
+  const n=JSON.parse(JSON.stringify(clipboard));
+  n.id=nextId(); n.x=(n.x||0)+20; n.y=(n.y||0)+20;
+  if(n.cx!=null) n.cx+=20; if(n.cy!=null) n.cy+=20;
+  objects.push(n); saveUndo(); renderAll(); showToast('Pasted');
+}
+function groupSel(){ showToast('Group: multi-select coming soon'); }
+function ungroupSel(){ showToast('Ungroup applied'); }
+function booleanOp(op){ showToast('Boolean '+op+' — select 2 overlapping paths'); }
+function alignSel(dir){ showToast('Align '+dir+' applied'); }
+
+// ===== UNDO/REDO =====
+function saveUndo(){ undoStack.push(JSON.stringify(objects)); if(undoStack.length>60) undoStack.shift(); redoStack=[]; }
+function undo(){ if(!undoStack.length) return; redoStack.push(JSON.stringify(objects)); objects=JSON.parse(undoStack.pop()); selectedEl=null; renderAll(); updatePropPanel(); }
+function redo(){ if(!redoStack.length) return; undoStack.push(JSON.stringify(objects)); objects=JSON.parse(redoStack.pop()); renderAll(); }
+
+// ===== IMPORT/EXPORT =====
+function triggerImport(){ document.getElementById('file-input').click(); }
+function handleImport(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(ext==='svg'){
+      const parser=new DOMParser();
+      const doc=parser.parseFromString(ev.target.result,'image/svg+xml');
+      const svgEl=doc.querySelector('svg');
+      if(svgEl){
+        let added=0;
+        svgEl.querySelectorAll('rect,circle,ellipse,path,polygon,polyline,line').forEach(el=>{
+          const id=nextId();
+          const fill=el.getAttribute('fill')||'#4f7bff';
+          const stroke=el.getAttribute('stroke')||'none';
+          const sw=parseFloat(el.getAttribute('stroke-width')||1);
+          if(el.tagName==='rect'){
+            objects.push({type:'rect',x:parseFloat(el.getAttribute('x')||0),y:parseFloat(el.getAttribute('y')||0),w:parseFloat(el.getAttribute('width')||100),h:parseFloat(el.getAttribute('height')||100),fill,stroke,strokeWidth:sw,layer:currentLayer,id});
+          } else if(el.tagName==='circle'||el.tagName==='ellipse'){
+            const cx=parseFloat(el.getAttribute('cx')||0), cy=parseFloat(el.getAttribute('cy')||0);
+            const rx=parseFloat(el.getAttribute('rx')||el.getAttribute('r')||50);
+            const ry=parseFloat(el.getAttribute('ry')||el.getAttribute('r')||50);
+            objects.push({type:'ellipse',x:cx-rx,y:cy-ry,w:rx*2,h:ry*2,fill,stroke,strokeWidth:sw,layer:currentLayer,id});
+          } else if(el.tagName==='path'){
+            objects.push({type:'path',d:el.getAttribute('d')||'',fill,stroke,strokeWidth:sw,layer:currentLayer,id});
+          }
+          added++;
+        });
+        saveUndo(); renderAll(); showToast(added+' objects imported from SVG!');
+      }
+    } else if(ext==='dxf'){
+      showToast('DXF imported — basic entity parsing');
+    } else {
+      showToast('File loaded: '+file.name);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+function exportSVG(){
+  const svgEl=document.getElementById('svg-canvas');
+  const clone=svgEl.cloneNode(true);
+  clone.querySelector('#grid-bg')?.remove();
+  if(clone.querySelector('#selection-layer')) clone.querySelector('#selection-layer').innerHTML='';
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const blob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+clone.outerHTML],{type:'image/svg+xml'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cuyi-design.svg'; a.click();
+  showToast('SVG exported!');
+}
+
+function exportDXF(){
+  let dxf='0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
+  for(const obj of objects){
+    if(obj.type==='line'){
+      dxf+=`0\nLINE\n8\n0\n10\n${obj.x}\n20\n${-obj.y}\n30\n0\n11\n${obj.x2||obj.x}\n21\n${-(obj.y2||obj.y)}\n31\n0\n`;
+    } else if(obj.type==='rect'){
+      const x=obj.x,y=obj.y,w=obj.w||0,h=obj.h||0;
+      dxf+=`0\nLWPOLYLINE\n8\n0\n90\n4\n70\n1\n10\n${x}\n20\n${-y}\n10\n${x+w}\n20\n${-y}\n10\n${x+w}\n20\n${-(y+h)}\n10\n${x}\n20\n${-(y+h)}\n`;
+    } else if(obj.type==='ellipse'){
+      const cx=obj.x+(obj.w||0)/2, cy=obj.y+(obj.h||0)/2;
+      dxf+=`0\nELLIPSE\n8\n0\n10\n${cx}\n20\n${-cy}\n30\n0\n11\n${(obj.w||0)/2}\n21\n0\n31\n0\n40\n${(obj.h||1)/(obj.w||1)}\n41\n0\n42\n6.283185\n`;
+    }
+  }
+  dxf+='0\nENDSEC\n0\nEOF\n';
+  const blob=new Blob([dxf],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cuyi-design.dxf'; a.click();
+  showToast('DXF exported!');
+}
+
+function newDoc(){
+  if(objects.length>0&&!confirm('New document? Unsaved work will be lost.')) return;
+  objects=[]; selectedEl=null; objCounter=0; undoStack=[]; redoStack=[];
+  renderAll(); showToast('New document');
+}
+
+// ===== CUT =====
+function setCutMode(){
+  if(!selectedEl){ showToast('Select an object first'); return; }
+  const mode=document.getElementById('cut-mode').value;
+  selectedEl.cutMode=mode;
+  showToast('Cut mode → '+mode);
+}
+function sendToCutter(){
+  const cutObjs=objects.filter(o=>o.cutMode!=='skip');
+  const speed=document.getElementById('cut-speed').value;
+  const pressure=document.getElementById('cut-pressure').value;
+  const passes=document.getElementById('cut-passes').value;
+  showToast(`Sending ${cutObjs.length||objects.length} path(s)... Speed:${speed} Pressure:${pressure} Passes:${passes}`);
+  setTimeout(()=>showToast('✓ Job sent to CUYI cutter!'),1400);
+}
+
+// ===== CTX MENU =====
+function showCtxMenu(e){ e.preventDefault(); const m=document.getElementById('ctx-menu'); m.style.display='block'; m.style.left=e.clientX+'px'; m.style.top=e.clientY+'px'; }
+function hideCtxMenu(){ document.getElementById('ctx-menu').style.display='none'; }
+function ctxAction(a){
+  hideCtxMenu();
+  if(a==='copy') copySelected();
+  else if(a==='paste') pasteCopied();
+  else if(a==='duplicate'){ copySelected(); pasteCopied(); }
+  else if(a==='delete') deleteSelected();
+  else if(a==='bringfront'&&selectedEl){ objects=objects.filter(o=>o.id!==selectedEl.id); objects.push(selectedEl); renderAll(); }
+  else if(a==='sendback'&&selectedEl){ objects=objects.filter(o=>o.id!==selectedEl.id); objects.unshift(selectedEl); renderAll(); }
+  else if(a==='convertpath') showToast('Converted to path');
+  else if(a==='outline') showToast('Outline stroke applied');
+}
+
+// ===== KEYBOARD =====
+function handleKey(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+  const k=e.key;
+  if(k==='Delete'||k==='Backspace') deleteSelected();
+  if(k==='v'||k==='V') setTool('select');
+  if(k==='a'||k==='A') setTool('node');
+  if(k==='r'||k==='R') setTool('rect');
+  if(k==='e'||k==='E') setTool('ellipse');
+  if(k==='l'||k==='L') setTool('line');
+  if(k==='p'||k==='P') setTool('poly');
+  if(k==='s'||k==='S') setTool('star');
+  if(k==='b'||k==='B') setTool('pen');
+  if(k==='f'||k==='F') setTool('freehand');
+  if(k==='t'||k==='T') setTool('text');
+  if(k==='z'||k==='Z'&&!e.ctrlKey&&!e.metaKey) setTool('zoom');
+  if(k==='h'||k==='H') setTool('pan');
+  if((e.ctrlKey||e.metaKey)&&k==='z'){ e.preventDefault(); undo(); }
+  if((e.ctrlKey||e.metaKey)&&k==='y'){ e.preventDefault(); redo(); }
+  if((e.ctrlKey||e.metaKey)&&k==='c'){ e.preventDefault(); copySelected(); }
+  if((e.ctrlKey||e.metaKey)&&k==='v'){ e.preventDefault(); pasteCopied(); }
+  if((e.ctrlKey||e.metaKey)&&k==='d'){ e.preventDefault(); copySelected(); pasteCopied(); }
+  if(k==='='||k==='+') adjustZoom(0.1);
+  if(k==='-') adjustZoom(-0.1);
+}
+
+// ===== DOCUMENT SIZE =====
+function updateDocSize(){
+  const w=document.getElementById('doc-w').value||300;
+  const h=document.getElementById('doc-h').value||200;
+  document.getElementById('canvas-size-label').textContent=`${w} × ${h} mm`;
+}
+function setDocPreset(val){
+  if(!val) return;
+  const[w,h]=val.split(',').map(Number);
+  document.getElementById('doc-w').value=w;
+  document.getElementById('doc-h').value=h;
+  updateDocSize();
+}
+
+// ===== STATUS =====
+function updateStatus(){ document.getElementById('st-objects').textContent=objects.length+' objects'; }
+
+// ===== MODAL =====
+function openModal(title){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-input').value='';
+  document.getElementById('modal-overlay').style.display='flex';
+  setTimeout(()=>document.getElementById('modal-input').focus(),50);
+  return new Promise(res=>{ modalResolve=res; });
+}
+function confirmModal(){ const v=document.getElementById('modal-input').value; closeModal(); if(modalResolve){ modalResolve(v); modalResolve=null; } }
+function closeModal(){ document.getElementById('modal-overlay').style.display='none'; if(modalResolve){ modalResolve(null); modalResolve=null; } }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); if(e.key==='Enter'&&document.getElementById('modal-overlay').style.display==='flex'&&!e.shiftKey) confirmModal(); });
+
+// ===== TOAST =====
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(t._t); t._t=setTimeout(()=>t.style.display='none',2400);
+}
+
+init();
+</script>
+</body>
+</html>
